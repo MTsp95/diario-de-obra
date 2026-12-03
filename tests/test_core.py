@@ -203,3 +203,26 @@ def test_import_warns_about_unsupported_relation_type():
     ]))
     assert not res.has_errors
     assert any("não trata" in i.message for i in res.issues)
+
+
+def test_importer_finds_header_below_titles_and_ignores_footnotes(tmp_path):
+    """Planilha com título acima, 'Predecessoras (ID)', '—' como vazio e nota de rodapé."""
+    import openpyxl
+    from datetime import date as _d
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Reforma de sala: cronograma"])
+    ws.append([])
+    ws.append(["ID", "Atividade", "Duração (dias)", "Início", "Término", "Predecessoras (ID)", "Relação"])
+    ws.append([1, "Preparar", 1, _d(2026, 12, 1), _d(2026, 12, 1), "—", "—"])
+    ws.append([2, "Pintar", 2, _d(2026, 12, 2), _d(2026, 12, 3), 1, "TI"])
+    ws.append([3, "Entregar", 0, _d(2026, 12, 4), _d(2026, 12, 4), "2", "TI"])
+    ws.append([])
+    ws.append(["Amarelo: campos editáveis."])
+    path = tmp_path / "c.xlsx"
+    wb.save(path)
+
+    res = read_schedule(str(path))
+    assert not res.issues
+    assert [(a.id, a.predecessors) for a in res.activities] == [("1", []), ("2", ["1"]), ("3", ["2"])]
