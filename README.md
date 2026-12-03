@@ -5,10 +5,16 @@ principal, seguindo a especificação funcional, a arquitetura, os protótipos e
 (etapas E1 a E5).
 
 > **Estado do código.** A lógica de planejamento, o agente (validações), o fluxo do RDO e o PDF têm **47 testes
-> automáticos** que passam. A **demo** já roda no meu PC e publicada no Streamlit Community Cloud. O **MVP real**
+> automáticos** que passam. A **demo** já roda no meu PC e está publicada no Streamlit Community Cloud. O **MVP real**
 > (`app/main.py`, com login no Supabase e IA do Gemini) ainda **não foi executado**: `data/supabase_repo.py` e
 > `ai/provider.py` foram escritos sem internet e devem pedir pequenos ajustes no primeiro uso. Isso faz parte do
 > teste a dois.
+
+## Como foi feito
+
+Eu defini o problema, a especificação funcional, as regras do produto e a ordem de desenvolvimento, e conduzi os
+testes com um amigo. O código foi escrito com assistência de IA (Claude); eu revisei e validei o resultado, com
+47 testes automáticos.
 
 ## O que o MVP faz
 
