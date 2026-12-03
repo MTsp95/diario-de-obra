@@ -14,7 +14,7 @@ from ai.agent import interpret_report
 from ai.provider import AIError
 from app.common import (
     CATEGORY_LABEL, STATUS_LABEL, activity_label, current_project, get_provider, load_status,
-    project_workdays,
+    project_workdays, today,
 )
 from data.repository import EDITABLE_STATUS
 from services import rdo_service as svc
@@ -25,7 +25,7 @@ CHOOSE = "— escolha a atividade —"
 
 
 def _default_date(workdays) -> date:
-    d = date.today() - timedelta(days=1)  # decisão aprovada: dia anterior como padrão
+    d = today() - timedelta(days=1)  # decisão aprovada: dia anterior como padrão
     while d.weekday() not in workdays:
         d -= timedelta(days=1)
     return d
@@ -46,12 +46,12 @@ def render(repo, profile):
     st.header("Conversa do dia")
     report_date = st.date_input(
         "Data do RDO", value=_default_date(project_workdays(project)), format="DD/MM/YYYY",
-        min_value=date.today() - timedelta(days=MAX_BACKDATE_DAYS), max_value=date.today(),
+        min_value=today() - timedelta(days=MAX_BACKDATE_DAYS), max_value=today(),
     )
     rdos = repo.list_rdos(project["id"])
     rdo = next((r for r in rdos if str(r["rdo_date"])[:10] == report_date.isoformat()), None)
 
-    missing = svc.missing_rdo_dates(rdos, date.today(), window=7)
+    missing = svc.missing_rdo_dates(rdos, today(), window=7)
     if missing:
         st.caption("Dias úteis recentes sem RDO: " + ", ".join(d.strftime("%d/%m") for d in missing)
                    + ". Não é obrigatório preencher os dias anteriores.")

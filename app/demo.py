@@ -22,6 +22,7 @@ from services import rdo_service as svc  # noqa: E402
 
 PROFILE = {"user_id": "demo-user", "company_id": "demo-company", "full_name": "Usuário Demo",
            "roles": ["planner", "rdo_owner", "approver"], "discipline": "Mecânica", "email": "demo@exemplo.com"}
+NEW = "➕ Novo projeto"
 PAGES = {"Conversa do dia": ui_chat, "RDOs": ui_rdos, "Acompanhamento": ui_status,
          "Projeto e cronograma": ui_projects}
 
@@ -66,12 +67,20 @@ def main():
     st.sidebar.caption("Sem login. A IA é simulada (palavras-chave). Os dados são fictícios e somem ao reiniciar.")
 
     projects = repo.list_projects()
-    ids = [p["id"] for p in projects]
-    names = {p["id"]: p["name"] for p in projects}
-    st.session_state["project_id"] = st.sidebar.selectbox("Projeto", ids, format_func=names.get)
-    page = st.sidebar.radio("Menu", list(PAGES), label_visibility="collapsed")
-    st.info("Versão de demonstração com dados fictícios. Tente: “Instalamos 30 metros de tubulação e tivemos "
-            "atraso na entrega das conexões” e depois revise, envie e aprove o RDO.", icon="ℹ️")
+    options = {p["id"]: p["name"] for p in projects}
+    ids = list(options) + [NEW]
+    current = st.session_state.get("project_id")
+    index = ids.index(current) if current in ids else 0
+    choice = st.sidebar.selectbox("Projeto", ids, index=index, format_func=lambda i: options.get(i, NEW))
+    st.session_state["project_id"] = None if choice == NEW else choice
+    if choice == NEW:
+        page = "Projeto e cronograma"
+        st.sidebar.caption("Crie o projeto e importe o cronograma.")
+    else:
+        page = st.sidebar.radio("Menu", list(PAGES), label_visibility="collapsed")
+    st.info("Versão de demonstração com dados fictícios. Tente em “Conversa do dia”: “Instalamos 30 metros de "
+            "tubulação e tivemos atraso na entrega das conexões”, depois revise, envie e aprove em “RDOs”. "
+            "Para usar outro cronograma, escolha “➕ Novo projeto” no menu lateral e importe a planilha.", icon="ℹ️")
     PAGES[page].render(repo, PROFILE)
 
 

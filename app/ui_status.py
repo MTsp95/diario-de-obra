@@ -1,12 +1,11 @@
 """Tela: acompanhamento do prazo (só RDOs aprovados). Mostra o que é fato, cálculo ou limitação."""
 from __future__ import annotations
 
-from datetime import date
 
 import pandas as pd
 import streamlit as st
 
-from app.common import DATE_FMT, current_project, load_status
+from app.common import DATE_FMT, current_project, load_status, today
 from reports.schedule_summary import deviation_label, fmt_date
 from services import rdo_service as svc
 
@@ -66,7 +65,7 @@ def render(repo, profile):
     } for a in status["activities"]]), hide_index=True, use_container_width=True)
 
     rdos = repo.list_rdos(project["id"])
-    missing = svc.missing_rdo_dates(rdos, date.today(), window=14)
+    missing = svc.missing_rdo_dates(rdos, today(), window=14)
     if missing:
         st.markdown("**Dias úteis sem RDO (últimos 14 dias)**")
         st.caption(", ".join(d.strftime("%d/%m") for d in missing) + " — apenas informativo.")

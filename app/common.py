@@ -1,7 +1,7 @@
 """Peças compartilhadas entre as telas."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import streamlit as st
 
@@ -19,6 +19,14 @@ CATEGORY_LABEL = {
     "seguranca": "Segurança", "qualidade": "Qualidade", "restricao": "Restrição",
     "paralisacao": "Paralisação", "outro": "Outro",
 }
+BRT = timezone(timedelta(hours=-3))  # horário de Brasília (sem horário de verão desde 2019)
+
+
+def today() -> date:
+    """Data de hoje em Brasília. O servidor do Streamlit Cloud roda em UTC e erraria o dia à noite."""
+    return datetime.now(BRT).date()
+
+
 DATE_FMT = "%d/%m/%y"  # formato configurável (DD/MM/AA) fica para a segunda etapa
 
 
@@ -57,4 +65,4 @@ def activity_label(a) -> str:
 
 
 def load_status(repo, project: dict, as_of: date | None = None) -> dict:
-    return svc.project_status(repo, project["id"], as_of or date.today(), project_workdays(project))
+    return svc.project_status(repo, project["id"], as_of or today(), project_workdays(project))
